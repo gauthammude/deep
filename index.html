@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Deep Thought — Storyboard</title>
+<style>
+/* ---------- Reset & base ---------- */
+* { box-sizing:border-box; }
+html,body { height:100%; margin:0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background:#f6f8fb; color:#222; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  height:64px; background:#fff; border-bottom:1px solid #e6e9ee;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 18px;
+}
+.brand { font-weight:700; color:#0d47a1; font-size:20px; display:flex; gap:8px; align-items:center; }
+.brand .logo-dot { width:34px; height:34px; background:#0d47a1; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-weight:700; }
+.top-actions { display:flex; gap:10px; align-items:center; }
+
+/* ---------- Layout main ---------- */
+.app {
+  display:flex;
+  gap:18px;
+  padding:20px;
+  align-items:flex-start;
+  min-height: calc(100vh - 64px);
+}
+
+/* ---------- Journey sidebar (left) ---------- */
+.journey {
+  width:320px;
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 8px 26px rgba(18,38,63,0.06);
+  overflow:hidden;
+  transition: width .28s ease, transform .28s ease;
+}
+.journey.collapsed { width:64px; }
+.journey-inner { padding:14px; }
+.journey-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.journey-header h3 { margin:0; font-size:15px; color:#111; }
+.icon-btn { background:transparent; border:none; font-size:16px; cursor:pointer; }
+
+/* journey list */
+.journey-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+.journey-list li { display:flex; align-items:center; gap:10px; padding:8px; border-radius:8px; cursor:pointer; color:#222; }
+.journey-list li:hover { background:#f0f4ff; }
+.journey-list .badge { width:36px; height:36px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; color:#fff; background:#0d47a1; font-weight:700; }
+
+/* hide labels when collapsed */
+.journey.collapsed .journey-header h3,
+.journey.collapsed .journey-list li .label { display:none; }
+.journey.collapsed .journey-list li { justify-content:center; }
+
+/* ---------- Content area ---------- */
+.content {
+  flex:1;
+  min-width:0;
+}
+.page-header { margin-bottom:18px; display:flex; gap:12px; align-items:center; justify-content:space-between; }
+.title-wrap { display:flex; flex-direction:column; gap:4px; }
+#project-title { margin:0; color:#0d47a1; font-size:20px; font-weight:700; }
+#task-title { margin:0; color:#444; font-size:14px; }
+
+/* submit button */
+.submit-btn { background:#0d47a1; color:#fff; padding:8px 12px; border-radius:8px; border:none; cursor:pointer; }
+
+/* assets grid */
+.assets-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap:20px; }
+
+/* ---------- Asset card ---------- */
+/* Card appearance mirrors screenshot: black rounded header and white body */
+.asset-card { background:#fff; border-radius:12px; overflow:visible; box-shadow:0 8px 22px rgba(16,32,56,0.06); display:flex; flex-direction:column; }
+.asset-header {
+  background:#000; color:#fff; padding:12px 16px; border-top-left-radius:12px; border-top-right-radius:12px; display:flex; align-items:center; justify-content:space-between;
+}
+.asset-header .title { font-weight:700; font-size:15px; }
+.asset-body { padding:14px; }
+
+/* description area */
+.asset-desc { color:#333; font-size:14px; margin-bottom:12px; max-height:400px; overflow:auto; }
+.asset-desc.collapsed { display:none; }
+
+/* collapse toggle */
+.collapse-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+
+/* ---------- Video box ---------- */
+.video-box { position:relative; border-radius:10px; overflow:hidden; background:#000; height:230px; display:flex; align-items:center; justify-content:center; }
+.video-thumb { width:100%; height:100%; object-fit:cover; display:block; }
+.watch-btn {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:#ff2b2b; color:#fff; border:none; padding:12px 18px; border-radius:8px; font-weight:700; cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+.video-actions { position:absolute; right:10px; bottom:10px; display:flex; gap:8px; }
+.action-btn { background:rgba(255,255,255,0.92); border:none; padding:6px 8px; border-radius:7px; font-size:12px; cursor:pointer; }
+
+/* ---------- Threadbuilder appearance ---------- */
+.thread-wrap { display:flex; flex-direction:column; gap:10px; }
+.thread-row { display:flex; gap:12px; align-items:flex-start; }
+.thread-card {
+  background:#fafafa; border-radius:12px; padding:12px; flex:1; min-height:90px; border:1px solid #eee;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7);
+}
+.thread-card .placeholder { color:#777; font-size:13px; }
+
+.subthread-actions { display:flex; gap:8px; align-items:center; margin-top:6px; }
+
+/* summary textarea */
+.summary-area { width:100%; min-height:90px; border-radius:10px; padding:10px; border:1px solid #d6dbe5; resize:vertical; }
+
+/* ---------- Notice board (right vertical) ---------- */
+.notice-board {
+  width:52px; position:sticky; top:120px; height:fit-content; align-self:flex-start; margin-left:auto;
+}
+.notice-pill {
+  writing-mode:vertical-rl; transform:rotate(180deg); background:#000; color:#fff; padding:14px 8px; border-radius:12px; display:inline-block; font-weight:700;
+  box-shadow:0 8px 20px rgba(10,20,40,0.12);
+  cursor:pointer;
+}
+
+/* ---------- Modal ---------- */
+.modal.hidden { display:none; }
+.modal { position:fixed; inset:0; z-index:1200; display:flex; align-items:center; justify-content:center; }
+.modal-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.55); }
+.modal-body { position:relative; z-index:1201; width:min(980px,94%); background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 24px 80px rgba(10,20,40,0.45); }
+.modal-close { position:absolute; right:12px; top:12px; border:none; background:transparent; font-size:18px; cursor:pointer; }
+.modal-content { width:100%; height:560px; background:#000; display:flex; align-items:center; justify-content:center; }
+
+/* ---------- Small responsive ---------- */
+@media (max-width:980px) {
+  .app { flex-direction:column; padding:14px; }
+  .journey { width:100%; order:2; }
+  .notice-board { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo-dot">DT</div>
+    <div>DEEP <strong style="color:#0d47a1">THOUGHT</strong></div>
+  </div>
+
+  <div class="top-actions">
+    <button class="submit-btn">Submit Task</button>
+    <button id="toggle-journey-btn" class="btn">Toggle Journey</button>
+  </div>
+</header>
+
+<!-- APP -->
+<main class="app">
+
+  <!-- LEFT: Journey Board -->
+  <aside id="journey" class="journey collapsed" aria-hidden="true">
+    <div class="journey-inner">
+      <div class="journey-header">
+        <h3>Journey Board</h3>
+        <button id="close-journey" class="icon-btn" title="Collapse">✕</button>
+      </div>
+      <ul id="journey-list" class="journey-list"></ul>
+    </div>
+  </aside>
+
+  <!-- CENTER: Content -->
+  <section class="content">
+    <div class="page-header">
+      <div class="title-wrap">
+        <h2 id="project-title">Loading project...</h2>
+        <div id="task-title" class="muted">...</div>
+      </div>
+      <div><!-- space for top actions --></div>
+    </div>
+
+    <div id="assets-grid" class="assets-grid"></div>
+  </section>
+
+  <!-- RIGHT: Notice Board -->
+  <aside class="notice-board">
+    <div class="notice-pill">Notice<br>Board</div>
+  </aside>
+
+</main>
+
+<!-- VIDEO MODAL -->
+<div id="video-modal" class="modal hidden" aria-hidden="true">
+  <div class="modal-overlay" id="modal-overlay"></div>
+  <div class="modal-body" role="dialog" aria-modal="true">
+    <button id="modal-close" class="modal-close" aria-label="Close">✕</button>
+    <div id="modal-content" class="modal-content"></div>
+  </div>
+</div>
+
+<script>
+/* ================================
+   Embedded JSON (user-provided)
+   Replace with fetch(JSON_URL) if you can host JSON with CORS allowed.
+   ================================ */
+const projectData = {
+  "_id":{"$oid":"63b64dc9e3b230ebb60a495d"},
+  "_key":"topic:2085",
+  "commitment":"4 hours",
+  "description":"<p>Have you ever thought, Pareto's Law can be applied to cooking?... </p>",
+  "tasks":[
+    {
+      "task_id":18882,
+      "task_title":"Explore the world of management",
+      "task_description":"As a project manager, you play an important role ...",
+      "assets":[
+        {"asset_id":18883,"asset_title":"Technical Project Management","asset_description":"Story of Alignment\r\nScope of Agility\r\nSpecific Accountable \r\nStaggering Approach\r\n\r\n","asset_content":" https://www.youtube.com/embed/TiMRwri1xJ8","asset_type":"display_asset","asset_content_type":"video"},
+        {"asset_id":18884,"asset_title":"Threadbuild","asset_description":"Watch the video and thread build, and jot out key threads while watching that video.","asset_content":" ","asset_type":"input_asset","asset_content_type":"threadbuilder"},
+        {"asset_id":18885,"asset_title":"Structure you pointers ","asset_description":"Write a 400-500 word article, from your thread. Publish your understanding, and showcase your learning to the entire world.","asset_content":" ","asset_type":"input_asset","asset_content_type":"article"},
+        {"asset_id":18886,"asset_title":"4SA Method","asset_description":"To explore more read more","asset_content":" https://dtthon.deepthought.education/sharer?id=01aa3cff-db8e-8d9d-afc0-1671715937878","asset_type":"display_asset","asset_content_type":"article"}
+      ]
+    }
+  ],
+  "title":"Technical Project Management",
+  "tid":2085
+};
+
+/* ================================
+   DOM refs
+   ================================ */
+const projectTitleEl = document.getElementById('project-title');
+const taskTitleEl = document.getElementById('task-title');
+const journeyEl = document.getElementById('journey');
+const journeyListEl = document.getElementById('journey-list');
+const assetsGridEl = document.getElementById('assets-grid');
+
+const toggleJourneyBtn = document.getElementById('toggle-journey-btn');
+const closeJourneyBtn = document.getElementById('close-journey');
+
+const videoModal = document.getElementById('video-modal');
+const modalOverlay = document.getElementById('modal-overlay');
+const modalContent = document.getElementById('modal-content');
+const modalClose = document.getElementById('modal-close');
+
+let currentVideoUrl = "";
+
+/* ================================
+   Initialize / render project
+   ================================ */
+function init() {
+  const project = projectData;
+  projectTitleEl.textContent = project.title || "Untitled Project";
+
+  const task = (project.tasks && project.tasks[0]) || null;
+  if (!task) {
+    taskTitleEl.textContent = 'No task found';
+    return;
+  }
+  taskTitleEl.textContent = task.task_title || '';
+
+  renderJourney(task);
+  renderAssets(task);
+}
+
+function renderJourney(task) {
+  journeyListEl.innerHTML = '';
+  (task.assets || []).forEach(asset => {
+    const li = document.createElement('li');
+    li.dataset.assetId = asset.asset_id;
+    li.innerHTML = `
+      <div class="badge">${String((asset.asset_title||' ')[0]).toUpperCase()}</div>
+      <div class="label">${escapeHtml(asset.asset_title||'Untitled')}</div>
+    `;
+    li.addEventListener('click', () => scrollToAsset(asset.asset_id));
+    journeyListEl.appendChild(li);
+  });
+}
+
+function renderAssets(task) {
+  assetsGridEl.innerHTML = '';
+  (task.assets || []).forEach(asset => {
+    const card = createAssetCard(asset);
+    card.id = `asset-${asset.asset_id}`;
+    assetsGridEl.appendChild(card);
+  });
+}
+
+/* ================================
+   Reusable component: asset card
+   returns DOM node
+   ================================ */
+function createAssetCard(asset) {
+  const node = document.createElement('article');
+  node.className = 'asset-card';
+
+  // header
+  const header = document.createElement('div');
+  header.className = 'asset-header';
+  header.innerHTML = `<div class="title">${escapeHtml(asset.asset_title || 'Untitled')}</div>
+                      <div class="meta"><button class="icon-btn" title="Info">i</button></div>`;
+  node.appendChild(header);
+
+  // body
+  const body = document.createElement('div');
+  body.className = 'asset-body';
+
+  // collapsible description
+  const collapseRow = document.createElement('div');
+  collapseRow.className = 'collapse-row';
+  const descToggle = document.createElement('button');
+  descToggle.className = 'desc-toggle';
+  descToggle.textContent = '▾';
+  descToggle.title = 'Show/Hide description';
+
+  collapseRow.appendChild(document.createElement('div')); // spacer
+  collapseRow.appendChild(descToggle);
+  body.appendChild(collapseRow);
+
+  const desc = document.createElement('div');
+  desc.className = 'asset-desc collapsed';
+  desc.id = `desc-${asset.asset_id}`;
+  desc.innerHTML = escapeHtml(asset.asset_description || '').replace(/\r\n/g,'<br>').replace(/\n/g,'<br>');
+  body.appendChild(desc);
+
+  descToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    desc.classList.toggle('collapsed');
+  });
+
+  // content renderer
+  const type = (asset.asset_content_type || '').trim().toLowerCase();
+  if (type === 'video') {
+    const videoBox = document.createElement('div');
+    videoBox.className = 'video-box';
+    const ytId = extractYouTubeID((asset.asset_content||'').trim());
+
+    if (ytId) {
+      const thumb = document.createElement('img');
+      thumb.className = 'video-thumb';
+      thumb.src = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+      thumb.alt = 'video';
+
+      const btn = document.createElement('button');
+      btn.className = 'watch-btn';
+      btn.innerHTML = '▶ Watch';
+      btn.addEventListener('click', () => openVideoModal((asset.asset_content||'').trim()));
+
+      const actions = document.createElement('div');
+      actions.className = 'video-actions';
+      actions.innerHTML = `<button class="action-btn" onclick="watchLater(event)">Watch Later</button>
+                           <button class="action-btn" onclick="shareAsset(event,'${encodeURIComponent((asset.asset_content||'').trim())}')">Share</button>`;
+
+      videoBox.appendChild(thumb);
+      videoBox.appendChild(btn);
+      videoBox.appendChild(actions);
+    } else {
+      videoBox.innerHTML = `<div style="color:#fff;padding:20px;">No preview</div>`;
+      const obtn = document.createElement('button');
+      obtn.className = 'watch-btn';
+      obtn.textContent = 'Open';
+      obtn.addEventListener('click', ()=> window.open((asset.asset_content||'').trim(), '_blank'));
+      videoBox.appendChild(obtn);
+    }
+    body.appendChild(videoBox);
+
+  } else if (type === 'threadbuilder') {
+    const threadWrap = document.createElement('div');
+    threadWrap.className = 'thread-wrap';
+
+    // one sample subthread + controls to add
+    const subContainer = document.createElement('div');
+    subContainer.className = 'subthreads';
+
+    function addSubThread(titlePlaceholder='Sub Thread') {
+      const row = document.createElement('div');
+      row.className = 'thread-row';
+      const cardLeft = document.createElement('div');
+      cardLeft.className = 'thread-card';
+      cardLeft.innerHTML = `<div class="placeholder">${titlePlaceholder} — Enter text...</div><textarea style="width:100%;height:70px;border:none;background:transparent;margin-top:6px"></textarea>`;
+      row.appendChild(cardLeft);
+
+      const cardRight = document.createElement('div');
+      cardRight.className = 'thread-card';
+      cardRight.innerHTML = `<div class="placeholder">Interpretation</div><textarea style="width:100%;height:70px;border:none;background:transparent;margin-top:6px"></textarea>`;
+      row.appendChild(cardRight);
+
+      subContainer.appendChild(row);
+    }
+
+    addSubThread('Thread A');
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn';
+    addBtn.textContent = '+ Sub thread';
+    addBtn.addEventListener('click', () => addSubThread('Thread ' + (subContainer.children.length + 1)));
+
+    threadWrap.appendChild(subContainer);
+    threadWrap.appendChild(addBtn);
+
+    // summary
+    const summLabel = document.createElement('div');
+    summLabel.style.marginTop = '8px'; summLabel.style.fontWeight='600'; summLabel.textContent = 'Summary for Thread';
+    const summary = document.createElement('textarea');
+    summary.className = 'summary-area';
+    summary.placeholder = 'Enter summary...';
+
+    threadWrap.appendChild(summLabel);
+    threadWrap.appendChild(summary);
+
+    body.appendChild(threadWrap);
+
+  } else if (type === 'article') {
+    // if it's a display article with link, show open link; else show editor textarea
+    const content = (asset.asset_content||'').trim();
+    if (content) {
+      const link = document.createElement('a');
+      link.href = content;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Open Article';
+      link.style.display = 'inline-block';
+      link.style.marginTop = '8px';
+      link.style.color = '#0d47a1';
+      body.appendChild(link);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.className = 'summary-area';
+      ta.placeholder = 'Write your article (400-500 words)...';
+      body.appendChild(ta);
+    }
+  } else {
+    const fallback = document.createElement('div');
+    fallback.className = 'asset-desc';
+    fallback.textContent = 'No renderer for this asset type.';
+    body.appendChild(fallback);
+  }
+
+  node.appendChild(body);
+  return node;
+}
+
+/* ================================
+   Helpers / interactions
+   ================================ */
+
+function scrollToAsset(assetId) {
+  const el = document.getElementById(`asset-${assetId}`);
+  if (!el) return;
+  if (journeyEl.classList.contains('collapsed')) journeyEl.classList.remove('collapsed');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.style.transition = 'box-shadow .3s ease';
+  el.style.boxShadow = '0 0 0 3px rgba(13,71,161,0.12)';
+  setTimeout(()=> el.style.boxShadow = '', 1400);
+}
+
+toggleJourneyBtn.addEventListener('click', ()=> {
+  journeyEl.classList.toggle('collapsed');
+  journeyEl.setAttribute('aria-hidden', journeyEl.classList.contains('collapsed'));
+});
+closeJourneyBtn.addEventListener('click', ()=> journeyEl.classList.add('collapsed'));
+
+/* Video modal */
+window.openVideoModal = function(href) {
+  currentVideoUrl = href || '';
+  modalContent.innerHTML = '';
+  const ytId = extractYouTubeID(currentVideoUrl);
+  if (ytId) {
+    const iframe = document.createElement('iframe');
+    iframe.width = '100%';
+    iframe.height = '100%';
+    iframe.src = `https://www.youtube.com/embed/${ytId}?autoplay=1`;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    iframe.style.border = 'none';
+    modalContent.appendChild(iframe);
+  } else {
+    modalContent.innerHTML = `<div style="color:#fff;padding:20px;">Cannot embed this video. Use Open in new tab.</div>`;
+  }
+  videoModal.classList.remove('hidden');
+  videoModal.setAttribute('aria-hidden','false');
+};
+modalClose.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', closeModal);
+function closeModal(){ videoModal.classList.add('hidden'); videoModal.setAttribute('aria-hidden','true'); modalContent.innerHTML=''; currentVideoUrl=''; }
+
+/* utilities */
+function extractYouTubeID(embedOrUrl='') {
+  if (!embedOrUrl) return null;
+  try {
+    embedOrUrl = embedOrUrl.trim();
+    if (!embedOrUrl) return null;
+    if (embedOrUrl.includes('embed/')) return embedOrUrl.split('embed/')[1].split(/[?&]/)[0];
+    const m = embedOrUrl.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/);
+    return (m && m[1]) || null;
+  } catch(e){ return null; }
+}
+function escapeHtml(s='') {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function watchLater(ev){ ev.stopPropagation(); alert('Added to Watch Later (demo)'); }
+function shareAsset(ev, enc){ ev.stopPropagation(); const url = decodeURIComponent(enc||''); if(navigator.share) navigator.share({ title: document.title, url }).catch(()=>{}); else prompt('Copy link:', url); }
+
+/* start */
+init();
+</script>
+</body>
+</html>
